@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Quiz - Interactive IT Quiz App</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box;}
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('quiz back.jpg') no-repeat center center/cover;
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      padding: 20px;
+    }
+    .quiz-container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      background: rgba(255, 255, 255, 0.7); /* transparency */
+      width:100%; max-width:850px;
+      overflow:hidden; position:relative;
+      min-height: 250px;
+      backdrop-filter: blur(15px);
+       
+    }
+    .header {
+      background: linear-gradient(135deg, #ff9966, #ff5e62);
+      padding:30px; text-align:center; color:#fff;
+    }
+    .header h1 {font-size:2.5rem; margin-bottom:10px; font-weight:700;}
+    .header p {font-size:1.1rem; opacity:0.95;}
+    .quiz-image {width:100%; height:220px; background:#eef2ff; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+    .quiz-image img {width:100%; height:100%; object-fit:cover;}
+    .content {padding:30px;}
+
+    .welcome-screen,.quiz-screen,.results-screen{text-align:center;}
+    .welcome-screen h2{color:#333; margin-bottom:20px; font-size:2rem;}
+    .welcome-screen p{color:#666; margin-bottom:30px; font-size:1.1rem; line-height:1.6;}
+
+    .start-btn,.next-btn,.restart-btn {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color:#fff; border:none; padding:15px 40px;
+      font-size:1.1rem; border-radius:50px; cursor:pointer;
+      transition: all 0.3s ease; font-weight:600;
+    }
+    .start-btn:hover,.next-btn:hover,.restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4);
+    }
+
+    .progress-bar{background:#f3f3f3;height:8px;border-radius:4px;margin:20px 0;overflow:hidden;}
+    .progress{background:linear-gradient(135deg,#ff9966,#ff5e62);height:100%;width:0%;transition:width .3s ease; border-radius:4px;}
+
+    .question-number{color:#0072ff; font-weight:600; margin-bottom:10px;}
+    .question-text{font-size:1.4rem;color:#333;margin-bottom:20px;line-height:1.4;}
+
+    .question-image {width:100%; max-height:200px; margin-bottom:20px;}
+    .question-image img {width:100%; height:100%; object-fit:contain; border-radius:12px;}
+
+    .options-container{display:grid;gap:15px;margin-bottom:30px;}
+    .option{
+      background:#f9fafb; border:2px solid #e5e7eb;
+      padding:18px; border-radius:12px; cursor:pointer;
+      transition:all .3s ease; text-align:left; font-size:1.05rem;
+    }
+    .option:hover{background:#eef2ff; transform:translateX(5px);}
+    .option.selected{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff; border-color:#00c6ff;}
+    .option.correct{background:linear-gradient(135deg,#4CAF50,#45a049);color:#fff; border-color:#4CAF50;}
+    .option.incorrect{background:linear-gradient(135deg,#f44336,#da190b);color:#fff; border-color:#f44336;}
+
+    .results-screen h2{color:#333;margin-bottom:20px;font-size:2rem;}
+    .score-display{font-size:3rem;font-weight:700;color:#0072ff;margin:20px 0;}
+    .score-text{color:#666;margin-bottom:30px;font-size:1.1rem;}
+
+    .hidden{display:none;}
+    .feedback{margin-top:20px;padding:15px;border-radius:10px;background:#f8f9fa;border-left:4px solid #0072ff;}
+
+    @media(max-width:768px){.header h1{font-size:2rem;}.question-text{font-size:1.2rem;}.option{padding:15px;font-size:1rem;}.content{padding:20px;}}
+    @media(max-width:480px){.header{padding:20px;}.header h1{font-size:1.8rem;}.start-btn,.next-btn,.restart-btn{padding:12px 28px;font-size:1rem;}.score-display{font-size:2.4rem;}}
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="header">
+      <h1>💻 Tech Quiz</h1>
+      <p>Challenge your IT knowledge with this interactive quiz!</p>
+    </div>
+
+    <div class="content">
+      <!-- Welcome Screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <h2>Welcome to Tech Quiz!</h2>
+        <p>Get ready to test your IT skills with 10 questions covering programming, networking, databases, and more. Select the answer you think is correct!</p>
+        <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div class="quiz-screen hidden" id="quizScreen">
+        <div class="progress-bar"><div class="progress" id="progressBar"></div></div>
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-image hidden" id="questionImage"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-container" id="optionsContainer"></div>
+        <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+        <div class="feedback hidden" id="feedback"></div>
+      </div>
+
+      <!-- Results Screen -->
+      <div class="results-screen hidden" id="resultsScreen">
+        <h2>Quiz Completed!</h2>
+        <div class="score-display" id="finalScore">0/10</div>
+        <div class="score-text" id="scoreMessage"></div>
+        <button class="restart-btn" onclick="restartQuiz()">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentQuestion=0, score=0, selectedOption=null;
+    const quizQuestions=[
+      {question:"Which protocol is used to securely browse websites (HTTPS)?", options:["FTP","SSL/TLS","SMTP","SSH"], correct:1, explanation:"HTTPS uses SSL/TLS protocol to encrypt communication.", image:"https://cdn-icons-png.flaticon.com/512/1041/1041916.png"},
+      {question:"Which of the following is a NoSQL database?", options:["MySQL","MongoDB","PostgreSQL","Oracle"], correct:1, explanation:"MongoDB is a NoSQL database.", image:"https://cdn-icons-png.flaticon.com/512/528/528101.png"},
+      {question:"In programming, what does OOP stand for?", options:["Only One Process","Object-Oriented Programming","Official Online Platform","Open Operating Procedure"], correct:1, explanation:"OOP stands for Object-Oriented Programming.", image:"https://cdn-icons-png.flaticon.com/512/2721/2721298.png"},
+      {question:"Which company developed the Java programming language?", options:["Microsoft","Sun Microsystems","IBM","Google"], correct:1, explanation:"Java was developed by Sun Microsystems.", image:"https://cdn-icons-png.flaticon.com/512/226/226777.png"},
+      {question:"Which of these is not an operating system?", options:["Linux","Windows","Oracle","macOS"], correct:2, explanation:"Oracle is a database and tech company.", image:"https://cdn-icons-png.flaticon.com/512/3176/3176366.png"},
+      {question:"What does IP in IP address stand for?", options:["Internet Protocol","Internal Program","Instant Process","Integrated Platform"], correct:0, explanation:"IP stands for Internet Protocol.", image:"https://cdn-icons-png.flaticon.com/512/888/888879.png"},
+      {question:"Which HTML element is used for JavaScript code?", options:["<script>","<js>","<javascript>","<code>"], correct:0, explanation:"JavaScript code is placed inside <script>.", image:"https://cdn-icons-png.flaticon.com/512/919/919828.png"},
+      {question:"Which programming language is primarily used for iOS app development?", options:["Kotlin","Swift","Java","C#"], correct:1, explanation:"Swift is the official language for iOS development.", image:"https://cdn-icons-png.flaticon.com/512/919/919841.png"},
+      {question:"What is the full form of URL?", options:["Uniform Resource Locator","Universal Reference Link","Unified Resource Link","Unique Retrieval Locator"], correct:0, explanation:"URL stands for Uniform Resource Locator.", image:"https://cdn-icons-png.flaticon.com/512/2085/2085065.png"},
+      {question:"Which of these is an example of cloud computing platform?", options:["AWS","SQL","Python","HTTP"], correct:0, explanation:"AWS is a cloud computing platform.", image:"https://cdn-icons-png.flaticon.com/512/873/873107.png"}
+    ];
+
+    function startQuiz(){document.getElementById('welcomeScreen').classList.add('hidden');document.getElementById('quizScreen').classList.remove('hidden');showQuestion();}
+
+    function showQuestion(){
+      const q=quizQuestions[currentQuestion];
+      document.getElementById('questionNumber').textContent=`Question ${currentQuestion+1} of ${quizQuestions.length}`;
+      document.getElementById('questionText').textContent=q.question;
+      document.getElementById('progressBar').style.width=((currentQuestion+1)/quizQuestions.length*100)+"%";
+
+      const qImg=document.getElementById('questionImage');
+      if(q.image){qImg.innerHTML=`<img src="${q.image}" alt="Question Illustration">`;qImg.classList.remove('hidden');}
+      else{qImg.classList.add('hidden');}
+
+      const optionsContainer=document.getElementById('optionsContainer');optionsContainer.innerHTML='';
+      q.options.forEach((opt,i)=>{
+        const el=document.createElement('div');
+        el.className='option'; el.textContent=opt; el.setAttribute('data-index',i);
+        el.addEventListener('click',()=>selectOption(el,i));
+        optionsContainer.appendChild(el);
+      });
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('feedback').classList.add('hidden'); selectedOption=null;
+    }
+
+    function selectOption(el,i){
+      if(!document.getElementById('nextBtn').classList.contains('hidden'))return;
+      const options=document.querySelectorAll('.option');options.forEach(o=>o.classList.remove('selected'));
+      el.classList.add('selected');selectedOption=i;
+      const q=quizQuestions[currentQuestion];const isCorrect=i===q.correct;
+      const fb=document.getElementById('feedback');
+      if(isCorrect){fb.innerHTML=`<strong>✅ Correct!</strong> ${q.explanation}`;score++;} else {const correct=q.options[q.correct];fb.innerHTML=`<strong>❌ Incorrect.</strong> Correct answer: ${correct}. ${q.explanation}`;}
+      options.forEach((o,index)=>{if(index===q.correct)o.classList.add('correct');else if(index===i && !isCorrect)o.classList.add('incorrect');});
+      document.getElementById('nextBtn').classList.remove('hidden');fb.classList.remove('hidden');
+    }
+
+    function nextQuestion(){currentQuestion++; if(currentQuestion<quizQuestions.length)showQuestion(); else showResults();}
+    function showResults(){
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultsScreen').classList.remove('hidden');
+      document.getElementById('finalScore').textContent=`${score}/${quizQuestions.length}`;
+      const percentage=(score/quizQuestions.length)*100;let msg="";
+      if(percentage>=90)msg="Outstanding! You're an IT wizard! 🚀";
+      else if(percentage>=70)msg="Great job! Solid IT knowledge! 💡";
+      else if(percentage>=50)msg="Good effort! Keep sharpening your skills! 🖥️";
+      else msg="Don’t give up! Keep learning and growing! 📘";
+      document.getElementById('scoreMessage').textContent=msg;
+    }
+    function restartQuiz(){currentQuestion=0;score=0;selectedOption=null;document.getElementById('resultsScreen').classList.add('hidden');document.getElementById('welcomeScreen').classList.remove('hidden');}
+  </script>
+</body>
+</html>
